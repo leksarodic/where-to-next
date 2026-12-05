@@ -46,7 +46,7 @@ python3 -m http.server 4173
 ## How it works
 
 - **Route**: [adsbdb](https://adsbdb.com) turns a flight number into an airline, origin, and destination. Answers are cached in `localStorage` for seven days.
-- **Live position**: [adsb.lol](https://adsb.lol) is asked for the aircraft using its ADS-B callsign. The callsign comes from adsbdb, a small airline-code table, or an optional AirLabs response.
+- **Live position**: [adsb.lol](https://adsb.lol) is asked for the aircraft using its ADS-B callsign. The callsign comes from adsbdb, a small airline-code table, or an optional AirLabs response. If an airline broadcasts a different callsign, the details dialog accepts a callsign, aircraft registration, or ICAO hex instead.
 - **CORS**: adsb.lol does not send CORS headers, so the browser request goes through [cors.dev](https://cors.dev), a free GET/HEAD proxy. Only the callsign is sent. If the proxy is down, the page falls back to a cached position and keeps trying. This is the one third-party dependency that can make live data stop working.
 - **Times**: without a key, add scheduled times by hand. They are stored in the share URL, so parents do not need an account or a key. With a free [AirLabs](https://airlabs.co) key, times, terminals, and gates can be filled automatically. The key is stored in `localStorage` and never written into a link.
 - **Map**: a small equirectangular Mercator chart drawn from Natural Earth land and border data. The route is a great-circle arc; the solid part is the distance already flown.
@@ -69,7 +69,8 @@ Typefaces are served by Google Fonts, which receives the visitor's IP address. S
 ## Limits
 
 - ADS-B coverage is terrestrial and community-run. Aircraft can disappear over oceans and remote areas. The page keeps the last position and says how old it is.
-- Route databases can be incomplete or out of date, especially for airlines that have changed names. `AIRLINE_FIXES` in `app.js` is a small correction table; add the airlines you care about. You can also enter the ICAO callsign instead (for example `ASL500` instead of `JU500`) and correct the callsign under **Add times → Callsign for live tracking**.
+- Route databases can be incomplete or out of date, especially for airlines that have changed codes. `AIRLINE_FIXES` in `app.js` is a small correction table; add the airlines you care about.
+- Some airlines broadcast a different ADS-B callsign from the flight number. Pegasus PC1161, for example, flies as PGT39JN. Open **Add times → Aircraft not showing?** and enter the callsign, aircraft registration, or ICAO hex. If you add an AirLabs key, an airborne flight is resolved by the aircraft hex automatically and the shared link stores the actual callsign.
 - The ETA is an estimate from the last position. It is not an airline status.
 - This is a page for family, not an operational or safety tool.
 - Social previews are generic: a static page cannot build a different Open Graph card for each flight.

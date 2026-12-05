@@ -1177,6 +1177,51 @@ h1 span {
   color: var(--ink);
 }
 
+.nudge-copy {
+  max-width: 74ch;
+}
+
+.nudge-hint {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.linkish-inline {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.linkish-inline:hover {
+  color: var(--magenta);
+}
+
+.signal-nudge {
+  background: var(--sheet-2);
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+
+.nudge-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.nudge-link {
+  color: var(--blue);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .sheet-foot {
   display: flex;
   align-items: center;

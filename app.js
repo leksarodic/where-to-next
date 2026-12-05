@@ -9,7 +9,7 @@
 
   const API = {
     route: 'https://api.adsbdb.com/v0/callsign/',
-    live: 'https://api.adsb.lol/v2/callsign/',
+    liveBase: 'https://api.adsb.lol/v2/',
     airlabs: 'https://airlabs.co/api/v9/flight',
     proxy: 'https://proxy.cors.dev/',
   };
@@ -91,6 +91,7 @@
      in some public route databases. Keys are IATA codes. */
   const AIRLINE_FIXES = {
     JU: { icao: 'ASL', name: 'Air Serbia' },
+    PC: { icao: 'PGT', name: 'Pegasus Airlines' },
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -139,6 +140,8 @@
     dDistance: $('#d-distance'),
     dDistanceSub: $('#d-distance-sub'),
     nudge: $('#times-nudge'),
+    signalNudge: $('#signal-nudge'),
+    lookupLinks: $$('[data-lookup]'),
     rSource: $('#r-source'),
     errorPanel: $('#error-panel'),
     errorTitle: $('#error-title'),
@@ -161,6 +164,7 @@
     inArrTerminal: $('#in-arr-terminal'),
     inArrGate: $('#in-arr-gate'),
     inCallsign: $('#in-callsign'),
+    callsignDetails: $('#callsign-details'),
     detailsError: $('#details-error'),
     keyForm: $('#key-form'),
     inKey: $('#in-key'),
@@ -186,6 +190,8 @@
     timesSource: null,
     live: null,
     airlabsLive: null,
+    airlabsHex: '',
+    airlabsReg: '',
     aircraftModel: '',
     aircraftReg: '',
     keyBad: false,
@@ -660,7 +666,10 @@
   }
 
   function airlineFromMap(code) {
-    if (!code || !cache.airlines) return null;
+    if (!code) return null;
+    const fix = AIRLINE_FIXES[code];
+    if (fix) return { icao: fix.icao, name: fix.name };
+    if (!cache.airlines) return null;
     const entry = cache.airlines[code];
     if (!Array.isArray(entry)) return null;
     return { icao: entry[0], name: entry[1] };
@@ -668,8 +677,20 @@
 
   function pickCallsign(flight, route, airlabs) {
     if (state.pinnedCallsign) return state.pinnedCallsign;
-    if (airlabs && airlabsFlightMatches(airlabs) && airlabs.flight_icao) {
-      return clean(airlabs.flight_icao, 10).toUpperCase();
+    if (
+      airlabs &&
+      airlabsFlightMatches(airlabs) &&
+      airlabsDateMatches(airlabs, route && route.origin)
+    ) {
+      // An airborne AirLabs result includes the aircraft's ICAO24 address.
+      // Tracking by hex avoids airlines that broadcast a different callsign.
+      if (airlabs.status === 'en-route') {
+        const hex = clean(airlabs.hex, 8);
+        if (hex) return hex.toUpperCase();
+        const reg = clean(airlabs.reg_number, 12);
+        if (reg) return reg.toUpperCase();
+      }
+      if (airlabs.flight_icao) return clean(airlabs.flight_icao, 10).toUpperCase();
     }
     if (route && route.callsignIcao) return route.callsignIcao.toUpperCase();
     const fix = flight.code.length === 2 ? AIRLINE_FIXES[flight.code] : null;
@@ -762,6 +783,8 @@
     state.arrGate = clean(airlabs.arr_gate, 8);
     state.aircraftModel = clean(airlabs.model || airlabs.aircraft_icao, 40);
     state.aircraftReg = clean(airlabs.reg_number, 12);
+    state.airlabsHex = airlabs.status === 'en-route' ? clean(airlabs.hex, 8) : '';
+    state.airlabsReg = airlabs.status === 'en-route' ? clean(airlabs.reg_number, 12) : '';
     state.timesSource = 'airlabs';
     state.keyBad = false;
 
@@ -803,13 +826,34 @@
 
   let liveRequestFailed = false;
 
-  async function fetchLive(callsign) {
-    if (!callsign) return null;
-    const key = 'live.' + callsign;
+  function lookupKind(value) {
+    const v = String(value || '').trim().toUpperCase();
+    if (/^[A-Z]{2,3}\d{1,4}[A-Z]{0,2}$/.test(v)) return 'callsign';
+    if (/^[0-9A-F]{6}$/.test(v)) return 'hex';
+    if (
+      /^[A-Z0-9]{1,2}-[A-Z0-9]{2,5}$/.test(v) ||
+      /^N[0-9][A-Z0-9]{1,5}$/.test(v)
+    ) {
+      return 'reg';
+    }
+    return 'callsign';
+  }
+
+  async function fetchLive(query) {
+    if (!query) return null;
+    const kind = lookupKind(query);
+    const value = String(query).trim();
+    const endpoint =
+      kind === 'hex'
+        ? `hex/${value.toLowerCase()}`
+        : kind === 'reg'
+          ? `reg/${encodeURIComponent(value.toUpperCase())}`
+          : `callsign/${encodeURIComponent(value.toUpperCase())}`;
+    const key = `live.${kind}.${value.toUpperCase()}`;
     let data = null;
     liveRequestFailed = false;
     try {
-      data = await getJson(API.live + encodeURIComponent(callsign), {
+      data = await getJson(API.liveBase + endpoint, {
         timeout: 14000,
         viaProxy: true,
       });
@@ -840,6 +884,9 @@
         vsFpm: num(ac.baro_rate),
         type: clean(ac.t, 8),
         reg: clean(ac.r, 12),
+        flight: clean(ac.flight, 10),
+        hex: clean(ac.hex, 6),
+        queryKind: kind,
         seen: num(ac.seen_pos ?? ac.seen) || 0,
         receivedAt: Date.now(),
         source: 'adsb.lol',
@@ -851,6 +898,14 @@
     const cached = cacheGet(key, 6 * 3600000);
     if (cached) return { ...cached, cached: true };
     return null;
+  }
+
+  function adoptLiveCallsign(live) {
+    if (!live || live.queryKind === 'callsign' || !live.flight) return false;
+    const actual = clean(live.flight, 10).toUpperCase();
+    if (!actual || actual === state.callsign) return false;
+    state.callsign = actual;
+    return true;
   }
 
   function liveAge(live = state.live) {
@@ -986,6 +1041,8 @@
     state.timesSource = null;
     state.live = null;
     state.airlabsLive = null;
+    state.airlabsHex = '';
+    state.airlabsReg = '';
     state.aircraftModel = '';
     state.aircraftReg = '';
     state.keyBad = false;
@@ -1140,11 +1197,16 @@
     if (shouldLive && state.callsign) {
       state.liveLoading = true;
       render();
-      const live = await fetchLive(state.callsign);
+      let live = await fetchLive(state.callsign);
+      if (!live) {
+        const alternate = state.airlabsHex || state.airlabsReg;
+        if (alternate && alternate !== state.callsign) live = await fetchLive(alternate);
+      }
       if (run !== runId) return;
       state.liveLoading = false;
       if (live) {
         state.live = live;
+        adoptLiveCallsign(live);
       }
       state.liveError = liveRequestFailed;
       state.lastLiveAt = Date.now();
@@ -1416,7 +1478,7 @@
         ? 'The live feed didn’t answer. Retrying.'
         : state.depUtc
           ? 'Coverage can drop over an ocean or a remote area.'
-          : 'Add the scheduled times for a countdown, or keep this page open.',
+          : 'Add the scheduled times, or the callsign if it is already flying.',
     };
   }
 
@@ -1538,9 +1600,43 @@
     }
   }
 
+  function lookupUrl(flight) {
+    if (!flight) return 'https://www.flightradar24.com/';
+    if (flight.code.length === 3) {
+      return `https://www.flightaware.com/live/flight/${encodeURIComponent(flight.input)}`;
+    }
+    return `https://www.flightradar24.com/data/flights/${encodeURIComponent(
+      flight.input.toLowerCase(),
+    )}`;
+  }
+
+  function isLikelyActive() {
+    const now = Date.now();
+    if (state.arrUtc && now > state.arrUtc.getTime() + 2 * 3600000) return false;
+    if (state.depUtc && now < state.depUtc.getTime() - 30 * 60000) return false;
+    return shouldCheckLive();
+  }
+
   function renderNudge() {
     const hasTimes = Boolean(state.depUtc || state.arrUtc);
-    el.nudge.hidden = hasTimes || Boolean(state.error) || !state.route;
+    const showSignal =
+      Boolean(state.flight) &&
+      hasTimes &&
+      !state.live &&
+      !state.liveLoading &&
+      !state.loading &&
+      !state.liveError &&
+      !state.error &&
+      isLikelyActive();
+
+    el.signalNudge.hidden = !showSignal;
+    el.nudge.hidden = hasTimes || Boolean(state.error) || !state.route || showSignal;
+    if (state.flight) {
+      const url = lookupUrl(state.flight);
+      el.lookupLinks.forEach((link) => {
+        link.href = url;
+      });
+    }
   }
 
   function renderSource() {
@@ -1888,24 +1984,31 @@
     if (!state.callsign || state.liveLoading) return;
     const run = runId;
     state.liveLoading = true;
-    const live = await fetchLive(state.callsign);
+    let live = await fetchLive(state.callsign);
+    if (!live) {
+      const alternate = state.airlabsHex || state.airlabsReg;
+      if (alternate && alternate !== state.callsign) live = await fetchLive(alternate);
+    }
     if (run !== runId) return;
     state.liveLoading = false;
     state.lastLiveAt = Date.now();
+    let changed = false;
     if (live) {
       state.live = live;
+      changed = adoptLiveCallsign(live);
     } else if (!state.live && state.airlabsLive) {
       state.live = state.airlabsLive;
     }
     state.liveError = liveRequestFailed;
     render();
+    if (changed) syncUrl();
   }
 
   /* ------------------------------------------------------------------ */
   /* Details dialog                                                      */
   /* ------------------------------------------------------------------ */
 
-  function openDetails() {
+  function openDetails({ expandCallsign = false } = {}) {
     if (!state.flight) return;
     const origin = state.route && state.route.origin;
     const dest = state.route && state.route.destination;
@@ -1935,6 +2038,10 @@
         : '';
 
     if (!el.detailsDialog.open) el.detailsDialog.showModal();
+    if (expandCallsign) {
+      el.callsignDetails.open = true;
+      el.inCallsign.focus();
+    }
   }
 
   function saveDetails(event) {
@@ -1977,10 +2084,12 @@
     if (callsign && callsign !== state.callsign) {
       state.pinnedCallsign = callsign;
       state.callsign = callsign;
+      state.live = null;
       state.lastLiveAt = 0;
     } else if (!callsign && state.pinnedCallsign) {
       state.pinnedCallsign = null;
       state.callsign = pickCallsign(state.flight, state.route, null);
+      state.live = null;
       state.lastLiveAt = 0;
     }
 
@@ -2164,7 +2273,7 @@
         if (target === 'about') {
           if (!el.aboutDialog.open) el.aboutDialog.showModal();
         } else if (target === 'details') {
-          openDetails();
+          openDetails({ expandCallsign: button.dataset.focusCallsign === 'true' });
         }
       });
     });

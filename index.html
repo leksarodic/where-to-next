@@ -199,8 +199,19 @@
         </dl>
 
         <div class="nudge" id="times-nudge" hidden>
-          <p><strong>No times yet.</strong> Add the scheduled departure and arrival so your parents know when to leave.</p>
+          <div class="nudge-copy">
+            <p><strong>No times yet.</strong> Add the scheduled departure and arrival so your parents know when to leave.</p>
+            <p class="nudge-hint">Already in the air and not showing? <button class="linkish-inline" type="button" data-open="details" data-focus-callsign="true">Add the aircraft callsign</button> or <a class="linkish-inline" data-lookup href="https://www.flightradar24.com/" target="_blank" rel="noreferrer">look it up</a>.</p>
+          </div>
           <button class="btn btn-quiet btn-small" type="button" data-open="details">Add times</button>
+        </div>
+
+        <div class="nudge signal-nudge" id="signal-nudge" hidden>
+          <p><strong>Not seeing the aircraft?</strong> Airlines sometimes broadcast a different callsign. Pegasus PC1161, for example, flies as PGT39JN. Add the callsign, registration, or hex.</p>
+          <div class="nudge-actions">
+            <button class="btn btn-quiet btn-small" type="button" data-open="details" data-focus-callsign="true">Add callsign</button>
+            <a class="nudge-link" id="lookup-link" data-lookup href="https://www.flightradar24.com/" target="_blank" rel="noreferrer">Look it up</a>
+          </div>
         </div>
 
         <footer class="sheet-foot">
@@ -244,6 +255,7 @@
       <p>Where to Next is a single web page. Everything happens in your browser, so there is no account, no install, and no server to keep running.</p>
       <h3>Where the plane is</h3>
       <p>Live positions come from community ADS-B receivers. Coverage is good over land and patchy over oceans, so the aircraft can disappear for a while. The page keeps the last known position and estimates the landing time from its speed.</p>
+      <p>Some airlines broadcast a callsign that differs from the flight number. If the aircraft is missing, open the flight details and add the callsign, aircraft registration, or ICAO hex.</p>
       <p>Because adsb.lol does not allow requests from other websites, the page asks it through <a href="https://cors.dev" target="_blank" rel="noreferrer">cors.dev</a>, a free CORS proxy. Only the callsign is sent.</p>
       <h3>Where the times come from</h3>
       <p>You can add the scheduled times yourself. If you have a free <a href="https://airlabs.co" target="_blank" rel="noreferrer">AirLabs</a> key, Where to Next can fill them in automatically. The key stays in your browser and is never put in a shared link.</p>
@@ -292,13 +304,13 @@
           </label>
         </div>
         <p class="form-error" id="details-error" role="alert" hidden></p>
-        <details class="advanced">
-          <summary>Callsign for live tracking</summary>
+        <details class="advanced" id="callsign-details">
+          <summary>Aircraft not showing? Add its callsign</summary>
           <label class="input-block">
-            <span>ADS-B callsign</span>
-            <input type="text" id="in-callsign" maxlength="10" autocomplete="off" spellcheck="false" placeholder="DLH400">
+            <span>Callsign, registration, or hex</span>
+            <input type="text" id="in-callsign" maxlength="10" autocomplete="off" spellcheck="false" placeholder="PGT39JN">
           </label>
-          <p class="hint">Usually the airline’s three-letter code and the flight number. Change it only if the live position is missing.</p>
+          <p class="hint">Airlines sometimes broadcast a different callsign. Pegasus PC1161, for example, flies as PGT39JN. A registration (TC-RDL) or ICAO hex (4bc88c) also works. Find it on Flightradar24 or FlightAware.</p>
         </details>
         <div class="dialog-acts">
           <button class="btn btn-primary" type="submit">Save details</button>
