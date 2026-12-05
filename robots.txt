@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leksarodic.github.io/where-to-next/sitemap.xml

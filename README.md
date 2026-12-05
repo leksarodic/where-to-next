@@ -9,9 +9,14 @@ Built for GitHub Pages: only static files, no build step.
 ## What is in the box
 
 ```
-index.html            the page and its two dialogs
-styles.css            the chart-paper design system
+index.html            the page, SEO metadata, FAQ, and dialogs
+styles.css            the warm-paper, signal-red design system
 app.js                routing, data, map, share links
+og.png                1200×630 boarding-pass social card
+icons/                favicon, Apple touch icon, manifest icons
+manifest.webmanifest  install metadata
+robots.txt            crawler rules
+sitemap.xml           single-page sitemap
 data/airlines.json    IATA → ICAO fallback for airlines
 data/airport-tz.json  airport time zones
 data/land.json        Natural Earth 110m land
@@ -42,6 +47,14 @@ Do not open `index.html` with `file://`: the browser will block the local JSON f
 python3 -m http.server 4173
 # then open http://localhost:4173
 ```
+
+## SEO and sharing
+
+The page ships with a full metadata set: a descriptive title and meta description, canonical URL, Open Graph and Twitter cards, a 1200×630 boarding-pass image, an install manifest, icons, `robots.txt`, `sitemap.xml`, and JSON-LD for the app and the visible FAQ. The social card is `og.png`; the app and FAQ structured data live in `index.html`.
+
+All absolute URLs point at `https://leksarodic.github.io/where-to-next/`. If you fork this to another account or path, update the canonical link, the Open Graph and Twitter URLs, the JSON-LD URLs, `robots.txt`, and `sitemap.xml`.
+
+The FAQ is visible on the landing page and its answers are duplicated in the FAQPage JSON-LD, as search engines expect.
 
 ## How it works
 
@@ -88,7 +101,8 @@ Typefaces are served by Google Fonts, which receives the visitor's IP address. S
 
 ## Customising
 
-- Brand, headline, and example flights: `index.html`.
-- Palette and type: the tokens at the top of `styles.css`. The dark theme follows `prefers-color-scheme`.
+- Brand, headline, example flights, SEO metadata, and the FAQ: `index.html`.
+- Palette and type: the tokens at the top of `styles.css` (warm paper, signal red, ink; the dark theme follows `prefers-color-scheme`).
+- Social card and icons: replace `og.png` and the PNGs in `icons/`. Keep the Open Graph image at 1200×630.
 - Airline corrections: `AIRLINE_FIXES` at the top of `app.js`.
 - Aircraft type names: `TYPE_NAMES` in `app.js`.

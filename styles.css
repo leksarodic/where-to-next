@@ -1,31 +1,31 @@
-/* Where to Next — chart-paper flight following */
+/* Where to Next — warm paper and signal red */
 
 :root {
   color-scheme: light;
-  --bg: #e7eeea;
+  --bg: #f1ebe3;
   --bg-glow: rgba(255, 255, 255, 0.55);
-  --grid: rgba(17, 42, 50, 0.055);
-  --sheet: #f8faf7;
-  --sheet-2: #eef4ee;
-  --ink: #112a32;
-  --ink-2: #405a63;
-  --ink-3: #566c73;
-  --line: #c9d6d1;
-  --line-strong: #93abab;
-  --magenta: #a6335a;
-  --magenta-deep: #7f2444;
-  --magenta-soft: #f2dfe6;
-  --blue: #1f5d7a;
-  --green: #1b7552;
-  --green-soft: #e2f0e7;
+  --grid: rgba(120, 20, 24, 0.055);
+  --sheet: #fbf8f2;
+  --sheet-2: #f4ece1;
+  --ink: #1d1613;
+  --ink-2: #4e4038;
+  --ink-3: #6d5b51;
+  --line: #d9c9bc;
+  --line-strong: #a89182;
+  --red: #b01e28;
+  --red-deep: #7f131b;
+  --red-soft: #f4dcd8;
+  --link: #8a1620;
+  --green: #166b4e;
+  --green-soft: #e4efe7;
   --amber: #8a5b11;
-  --amber-soft: #f6ecd8;
-  --map-water: #dfebee;
-  --map-land: #dce6d1;
-  --map-land-line: #c7d4bc;
-  --map-border: #a9bda2;
-  --map-grid: #c5d5d5;
-  --shadow: 0 1px 0 rgba(17, 42, 50, 0.04), 0 24px 48px -30px rgba(17, 42, 50, 0.5);
+  --amber-soft: #f4e8d2;
+  --map-water: #e7dfd4;
+  --map-land: #ded3c2;
+  --map-land-line: #cbbca9;
+  --map-border: #b5a28f;
+  --map-grid: #d3c5b6;
+  --shadow: 0 1px 0 rgba(29, 22, 19, 0.05), 0 24px 48px -30px rgba(29, 22, 19, 0.45);
   --font-body: "Barlow", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -35,29 +35,29 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #0e1a1f;
-    --bg-glow: rgba(60, 100, 105, 0.13);
-    --grid: rgba(220, 238, 232, 0.05);
-    --sheet: #142328;
-    --sheet-2: #192b30;
-    --ink: #e6efe9;
-    --ink-2: #a9bdb8;
-    --ink-3: #829994;
-    --line: #2a3e42;
-    --line-strong: #46605f;
-    --magenta: #e07b9c;
-    --magenta-deep: #f0a0b9;
-    --magenta-soft: #38212c;
-    --blue: #86bdd8;
+    --bg: #15100e;
+    --bg-glow: rgba(120, 40, 30, 0.16);
+    --grid: rgba(245, 230, 220, 0.05);
+    --sheet: #211816;
+    --sheet-2: #2a1e1b;
+    --ink: #f2e9e1;
+    --ink-2: #c3b2a7;
+    --ink-3: #9c877b;
+    --line: #3a2c27;
+    --line-strong: #5e4840;
+    --red: #e05a5d;
+    --red-deep: #f08a86;
+    --red-soft: #3a1f1f;
+    --link: #f08a86;
     --green: #6cc49b;
     --green-soft: #163126;
     --amber: #ddae64;
     --amber-soft: #302719;
-    --map-water: #0b181d;
-    --map-land: #1b2c2a;
-    --map-land-line: #29413c;
-    --map-border: #3b574f;
-    --map-grid: #22373c;
+    --map-water: #120d0b;
+    --map-land: #241b17;
+    --map-land-line: #352823;
+    --map-border: #44332c;
+    --map-grid: #2a1f1b;
     --shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 28px 60px -30px rgba(0, 0, 0, 0.8);
   }
 
@@ -117,17 +117,17 @@ button {
 }
 
 a {
-  color: var(--blue);
+  color: var(--link);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
 
 a:hover {
-  color: var(--magenta);
+  color: var(--red);
 }
 
 ::selection {
-  background: var(--magenta);
+  background: var(--red);
   color: var(--bg);
 }
 
@@ -198,7 +198,7 @@ a:hover {
 .wordmark svg {
   width: 30px;
   height: 30px;
-  color: var(--magenta);
+  color: var(--red);
 }
 
 .wordmark:hover {
@@ -324,7 +324,7 @@ h1 span {
 
 .field:focus-within {
   background: var(--sheet-2);
-  box-shadow: inset 0 -2px 0 var(--magenta);
+  box-shadow: inset 0 -2px 0 var(--red);
 }
 
 .field input:focus {
@@ -332,7 +332,7 @@ h1 span {
 }
 
 .field input[aria-invalid="true"] {
-  color: var(--magenta-deep);
+  color: var(--red-deep);
 }
 
 .btn {
@@ -353,13 +353,13 @@ h1 span {
 }
 
 .btn-primary {
-  background: var(--ink);
+  background: var(--red);
   color: var(--sheet);
 }
 
 .btn-primary:hover {
-  background: var(--magenta);
-  color: #fff;
+  background: var(--red-deep);
+  color: var(--sheet);
 }
 
 .btn-quiet {
@@ -389,7 +389,7 @@ h1 span {
 }
 
 .btn:disabled:hover {
-  background: var(--ink);
+  background: var(--red);
   color: var(--sheet);
 }
 
@@ -404,7 +404,7 @@ h1 span {
 
 .form-error {
   margin-top: 12px;
-  color: var(--magenta-deep);
+  color: var(--red-deep);
   font-size: 13.5px;
   font-weight: 500;
 }
@@ -428,7 +428,7 @@ h1 span {
 }
 
 .examples button:hover {
-  color: var(--magenta);
+  color: var(--red);
   text-decoration-color: currentColor;
 }
 
@@ -453,8 +453,8 @@ h1 span {
   top: -11px;
   right: 20px;
   padding: 5px 8px;
-  background: var(--magenta);
-  color: #fff;
+  background: var(--red);
+  color: var(--sheet);
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.05em;
@@ -537,7 +537,7 @@ h1 span {
   translate: -50% -50%;
   border: 2px solid var(--sheet);
   border-radius: 50%;
-  background: var(--magenta);
+  background: var(--red);
   box-shadow: 0 0 0 1px var(--line-strong);
 }
 
@@ -558,7 +558,7 @@ h1 span {
 }
 
 .preview-times span:nth-child(2) {
-  color: var(--magenta);
+  color: var(--red);
   font-size: 11px;
 }
 
@@ -595,7 +595,7 @@ h1 span {
 .step-no {
   display: block;
   margin-bottom: 14px;
-  color: var(--magenta);
+  color: var(--red);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
@@ -614,6 +614,67 @@ h1 span {
   color: var(--ink-2);
   font-size: 14px;
   line-height: 1.55;
+}
+
+.faq {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.faq h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+  margin-top: 16px;
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-item summary {
+  position: relative;
+  padding: 14px 24px 14px 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.faq-item[open] summary::after {
+  content: "−";
+}
+
+.faq-item p {
+  max-width: 62ch;
+  padding: 0 0 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 /* Result */
@@ -731,7 +792,7 @@ h1 span {
 }
 
 .status[data-tone="error"] {
-  --tone: var(--magenta-deep);
+  --tone: var(--red-deep);
 }
 
 .status-dot {
@@ -807,7 +868,7 @@ h1 span {
   top: 0;
   height: 2px;
   width: 0%;
-  background: var(--magenta);
+  background: var(--red);
 }
 
 .track-plane {
@@ -820,8 +881,8 @@ h1 span {
   translate: -50% -50%;
   border: 2px solid var(--sheet);
   border-radius: 50%;
-  background: var(--magenta);
-  box-shadow: 0 0 0 1px var(--line-strong), 0 2px 10px -3px rgba(17, 42, 50, 0.35);
+  background: var(--red);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 2px 10px -3px rgba(29, 22, 19, 0.35);
 }
 
 .track-plane svg {
@@ -906,7 +967,7 @@ h1 span {
 
 .map-svg .route {
   fill: none;
-  stroke: var(--magenta);
+  stroke: var(--red);
   stroke-width: 2;
   stroke-dasharray: 5 6;
   stroke-linecap: round;
@@ -916,7 +977,7 @@ h1 span {
 
 .map-svg .flown {
   fill: none;
-  stroke: var(--magenta);
+  stroke: var(--red);
   stroke-width: 2.4;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -1005,7 +1066,7 @@ h1 span {
   height: 34px;
   translate: -50% -50%;
   rotate: var(--track, 0deg);
-  filter: drop-shadow(0 3px 4px rgba(17, 42, 50, 0.3));
+  filter: drop-shadow(0 3px 4px rgba(29, 22, 19, 0.3));
   pointer-events: none;
 }
 
@@ -1191,7 +1252,7 @@ h1 span {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--blue);
+  color: var(--link);
   font: inherit;
   font-weight: 500;
   text-decoration: underline;
@@ -1200,12 +1261,12 @@ h1 span {
 }
 
 .linkish-inline:hover {
-  color: var(--magenta);
+  color: var(--red);
 }
 
 .signal-nudge {
   background: var(--sheet-2);
-  box-shadow: inset 3px 0 0 var(--blue);
+  box-shadow: inset 3px 0 0 var(--link);
 }
 
 .nudge-actions {
@@ -1216,7 +1277,7 @@ h1 span {
 }
 
 .nudge-link {
-  color: var(--blue);
+  color: var(--link);
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
@@ -1327,11 +1388,11 @@ dialog {
   border-radius: 2px;
   background: var(--sheet);
   color: var(--ink);
-  box-shadow: 0 40px 90px -20px rgba(8, 22, 27, 0.5);
+  box-shadow: 0 40px 90px -20px rgba(20, 12, 10, 0.5);
 }
 
 dialog::backdrop {
-  background: rgba(8, 22, 27, 0.5);
+  background: rgba(20, 12, 10, 0.5);
 }
 
 dialog[open] {
@@ -1446,7 +1507,7 @@ dialog[open] {
 }
 
 .input-block input:focus-visible {
-  outline: 2px solid var(--magenta);
+  outline: 2px solid var(--red);
   outline-offset: 1px;
 }
 
@@ -1536,7 +1597,7 @@ dialog[open] {
 /* Focus */
 
 :where(button, a, input, summary):focus-visible {
-  outline: 2px solid var(--magenta);
+  outline: 2px solid var(--red);
   outline-offset: 2px;
 }
 
@@ -1607,6 +1668,16 @@ dialog[open] {
 
   .how {
     padding-block: 26px 56px;
+  }
+
+  .faq {
+    margin-top: 34px;
+    padding-top: 22px;
+  }
+
+  .faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .result {
