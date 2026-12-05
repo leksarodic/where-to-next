@@ -1079,7 +1079,7 @@
     el.how.hidden = isResult;
     el.result.hidden = !isResult;
     if (!isResult) {
-      document.title = 'Where to Next — follow a flight, send the link home';
+      document.title = 'Where to Next — live flight tracker to share with family';
     }
   }
 
