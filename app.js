@@ -139,6 +139,7 @@
     dAircraftSub: $('#d-aircraft-sub'),
     dDistance: $('#d-distance'),
     dDistanceSub: $('#d-distance-sub'),
+    details: $('.details'),
     nudge: $('#times-nudge'),
     signalNudge: $('#signal-nudge'),
     lookupLinks: $$('[data-lookup]'),
@@ -940,6 +941,17 @@
     };
   }
 
+  function computeDepartureEstimate(live, origin, age) {
+    if (!live || live.onGround || !origin || origin.lat == null || age > 300) return null;
+    const flown = haversineKm(origin, live);
+    if (flown == null || flown < 80) return null;
+    const kmh = (live.speedKt || 0) * 1.852;
+    if (kmh < 200) return null;
+    const hours = (flown * 1.1) / kmh;
+    if (hours < 0.2 || hours > 16) return null;
+    return new Date(Date.now() - hours * 3600000);
+  }
+
   /* ------------------------------------------------------------------ */
   /* URL and state                                                       */
   /* ------------------------------------------------------------------ */
@@ -1285,6 +1297,7 @@
     const live = state.live;
     const age = liveAge(live);
     const eta = computeEta(live, dest);
+    const depEstimate = computeDepartureEstimate(live, origin, age);
     const totalKm =
       origin && dest && origin.lat != null && dest.lat != null
         ? haversineKm(origin, dest)
@@ -1308,7 +1321,8 @@
     el.rOriginCity.textContent = (origin && (origin.city || origin.name)) || '';
     el.rDestCity.textContent = (dest && (dest.city || dest.name)) || '';
 
-    const depDisplay = state.depUtc ? formatTime(state.depUtc, depTz) : '—';
+    const depInstant = state.depUtc || depEstimate;
+    const depDisplay = depInstant ? formatTime(depInstant, depTz) : '—';
     const arrInstant = eta && fresh ? eta.at : state.arrUtc;
     const arrDisplay = arrInstant
       ? timeWithDay(arrInstant, arrTz, state.depUtc, depTz)
@@ -1339,7 +1353,18 @@
       : '';
     el.editTimes.textContent = state.depUtc || state.arrUtc ? 'Edit times' : 'Add times';
 
-    renderDetails({ live, age, eta, origin, dest, depTz, arrTz, totalKm, remainingKm });
+    renderDetails({
+      live,
+      age,
+      eta,
+      origin,
+      dest,
+      depTz,
+      arrTz,
+      totalKm,
+      remainingKm,
+      depEstimate,
+    });
     renderNudge();
     renderSource();
 
@@ -1530,18 +1555,31 @@
     return parts.join(', ');
   }
 
-  function renderDetails({ live, age, eta, origin, dest, depTz, arrTz, totalKm, remainingKm }) {
+  function renderDetails({
+    live,
+    age,
+    eta,
+    origin,
+    dest,
+    depTz,
+    arrTz,
+    totalKm,
+    remainingKm,
+    depEstimate,
+  }) {
     const dep = state.depUtc;
+    const depShown = dep || depEstimate;
     const arr = eta && age < 300 ? eta.at : state.arrUtc;
     const depCode = (origin && (origin.iata || origin.icao)) || '';
 
-    if (dep) {
-      const depDay = formatDay(dep, depTz);
+    if (depShown) {
+      const depDay = formatDay(depShown, depTz);
       const gate = gateText(state.depTerminal, state.depGate);
-      el.dDep.textContent = formatTime(dep, depTz);
+      el.dDep.textContent = formatTime(depShown, depTz);
       el.dDepSub.textContent = [
         [depCode, depDay, depTz ? 'local' : 'your time'].filter(Boolean).join(', '),
         gate,
+        !dep && depEstimate ? 'Estimated from live position' : '',
       ]
         .filter(Boolean)
         .join('\n');
@@ -1598,6 +1636,16 @@
       el.dDistance.textContent = '—';
       el.dDistanceSub.textContent = '';
     }
+
+    const depCell = el.dDep.closest('.detail');
+    const arrCell = el.dArr.closest('.detail');
+    const aircraftCell = el.dAircraft.closest('.detail');
+    const distanceCell = el.dDistance.closest('.detail');
+    if (depCell) depCell.hidden = !depShown;
+    if (arrCell) arrCell.hidden = !arr;
+    if (aircraftCell) aircraftCell.hidden = !model;
+    if (distanceCell) distanceCell.hidden = totalKm == null;
+    if (el.details) el.details.hidden = !(depShown || arr || model || totalKm != null);
   }
 
   function lookupUrl(flight) {
@@ -1629,8 +1677,12 @@
       !state.error &&
       isLikelyActive();
 
-    el.signalNudge.hidden = !showSignal;
-    el.nudge.hidden = hasTimes || Boolean(state.error) || !state.route || showSignal;
+    const liveFresh = Boolean(state.live) && liveAge(state.live) < 300;
+    if (el.signalNudge) el.signalNudge.hidden = !showSignal;
+    if (el.nudge) {
+      el.nudge.hidden =
+        hasTimes || Boolean(state.error) || !state.route || showSignal || liveFresh;
+    }
     if (state.flight) {
       const url = lookupUrl(state.flight);
       el.lookupLinks.forEach((link) => {
@@ -1640,6 +1692,11 @@
   }
 
   function renderSource() {
+    const estimated =
+      !state.timesSource &&
+      state.live &&
+      !state.live.onGround &&
+      liveAge(state.live) < 300;
     const times =
       state.timesSource === 'airlabs'
         ? 'Times: AirLabs.'
@@ -1647,7 +1704,9 @@
           ? 'Times: saved with this link.'
           : state.timesSource === 'url'
             ? 'Times: from the shared link.'
-            : 'Times: not added.';
+            : estimated
+              ? 'Times: estimated from live position.'
+              : 'Times: not added.';
     const positions =
       state.live && state.live.source === 'airlabs'
         ? 'Positions: AirLabs.'
@@ -2038,7 +2097,7 @@
         : '';
 
     if (!el.detailsDialog.open) el.detailsDialog.showModal();
-    if (expandCallsign) {
+    if (expandCallsign && el.callsignDetails) {
       el.callsignDetails.open = true;
       el.inCallsign.focus();
     }

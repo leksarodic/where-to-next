@@ -50,7 +50,7 @@ python3 -m http.server 4173
 - **CORS**: adsb.lol does not send CORS headers, so the browser request goes through [cors.dev](https://cors.dev), a free GET/HEAD proxy. Only the callsign is sent. If the proxy is down, the page falls back to a cached position and keeps trying. This is the one third-party dependency that can make live data stop working.
 - **Times**: without a key, add scheduled times by hand. They are stored in the share URL, so parents do not need an account or a key. With a free [AirLabs](https://airlabs.co) key, times, terminals, and gates can be filled automatically. The key is stored in `localStorage` and never written into a link.
 - **Map**: a small equirectangular Mercator chart drawn from Natural Earth land and border data. The route is a great-circle arc; the solid part is the distance already flown.
-- **ETA**: live ground speed against the remaining great-circle distance, with a 3% routing allowance. When the aircraft is quiet, the scheduled arrival is used instead.
+- **Departure and ETA**: the arrival is estimated from live ground speed against the remaining great-circle distance, with a 3% routing allowance. The departure is estimated from the distance already flown and the same speed. Scheduled times override both. When the aircraft is quiet, the scheduled times are used instead.
 
 Rate limits are respected with cache layers: routes for 7 days, AirLabs responses for 10 minutes, the last aircraft position for 6 hours, and positions are refreshed about every 20 seconds while the tab is visible.
 
